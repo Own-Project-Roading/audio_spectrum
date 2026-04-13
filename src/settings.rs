@@ -39,8 +39,11 @@ pub enum BackgroundMode {
 }
 
 #[derive(Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Settings {
+    #[serde(skip)]
     pub listening: bool,
+    #[serde(skip)]
     pub fullscreen: bool,
     pub spectrum_colors: SpectrumColors,
     pub bg_mode: BackgroundMode,
