@@ -31,25 +31,27 @@ impl SpectrumRenderer {
             self.smoothed.resize(bins, 0.0);
         }
         
-        // 1. 极速动态增益跟踪 (AGC)：寻找当前全频段的线性峰值
+        // 1. 极速动态增益跟踪 (AGC)
         let frame_max = spectrum.iter().cloned().fold(0.0, f32::max).max(0.0001);
         
         if frame_max > self.dynamic_max {
-            // 极速跟进峰值 (Attack 0.8)，确保瞬间响应大音量
-            self.dynamic_max = self.dynamic_max * 0.2 + frame_max * 0.8;
+            // 极速跟进峰值
+            self.dynamic_max = self.dynamic_max * 0.1 + frame_max * 0.9;
         } else {
-            // 适度回落 (Release 0.98)，保持画面的视觉饱满度
-            self.dynamic_max = (self.dynamic_max * 0.98).max(0.001);
+            // 适度回落
+            self.dynamic_max = (self.dynamic_max * 0.99).max(0.001);
         }
 
         // 柱子跳动的 Attack/Release 平滑系数
-        let attack = 0.9; 
-        let release = 0.15;
+        let attack = 0.85; 
+        let release = 0.12;
 
         for i in 0..bins {
-            // 2. 纯线性映射：直接使用线性振幅比率，取消 dB 压缩
-            // 这样可视高度将严格正比于声音的物理强度
-            let target = (spectrum[i] / self.dynamic_max).clamp(0.0, 1.0);
+            // 2. 伪对数映射 (Power scaling): 
+            // 使用 x^0.5 (平方根) 或 x^0.4 来增加动态范围
+            // 这会让较小的低频信号在视觉上更明显，同时抑制极大的峰值
+            let ratio = (spectrum[i] / self.dynamic_max).clamp(0.0, 1.0);
+            let target = ratio.powf(0.6); // 0.6 是一个比较均衡的压缩系数
             
             // 3. 平滑处理
             if target > self.smoothed[i] {
