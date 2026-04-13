@@ -77,7 +77,7 @@ impl AudioSpectrumApp {
             self.renderer.reset();
             self.settings.listening = false;
         } else {
-            match self.audio.start(self.settings.spectrum_bins) {
+            match self.audio.start(self.settings.spectrum_bins, self.settings.keep_awake) {
                 Ok(_) => self.settings.listening = true,
                 Err(e) => self.error_msg = Some(e),
             }
@@ -128,7 +128,7 @@ impl eframe::App for AudioSpectrumApp {
 
             if self.settings.listening {
                 self.audio.stop();
-                match self.audio.start(self.settings.spectrum_bins) {
+                match self.audio.start(self.settings.spectrum_bins, self.settings.keep_awake) {
                     Ok(_) => {}
                     Err(e) => self.error_msg = Some(e),
                 }
@@ -306,6 +306,9 @@ impl eframe::App for AudioSpectrumApp {
             let mut bins_dirty = false;
             if show_settings_panel(ctx, &mut self.settings, &mut images_dirty, &mut bins_dirty) {
                 self.settings.save();
+                if self.settings.listening {
+                    self.audio.update_keep_awake(self.settings.keep_awake);
+                }
             }
             if images_dirty { self.images_dirty = true; }
             if bins_dirty { self.bins_dirty = true; }

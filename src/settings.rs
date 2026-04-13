@@ -53,6 +53,7 @@ pub struct Settings {
     pub peak_hold_frames: u32,
     pub peak_decay: f32,
     pub min_bar_height: f32,
+    pub keep_awake: bool,
 }
 
 const SETTINGS_FILE: &str = "settings.json";
@@ -73,6 +74,7 @@ impl Default for Settings {
             peak_hold_frames: 25,
             peak_decay: 0.008,
             min_bar_height: 0.0,
+            keep_awake: false,
         }
     }
 }

@@ -4,6 +4,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use parking_lot::Mutex;
 use rustfft::{FftPlanner, num_complex::Complex};
 use std::sync::Arc;
+use keepawake::{Builder, KeepAwake};
 
 const FFT_SIZE: usize = 2048;
 
@@ -13,14 +14,26 @@ const SILENCE_THRESHOLD: f32 = 0.00001;
 pub struct AudioCapture {
     stream: Option<cpal::Stream>,
     pub spectrum: Arc<Mutex<Vec<f32>>>,
+    keep_awake_handle: Option<Box<dyn KeepAwake>>,
 }
 
 impl AudioCapture {
     pub fn new(spectrum: Arc<Mutex<Vec<f32>>>) -> Self {
-        Self { stream: None, spectrum }
+        Self { stream: None, spectrum, keep_awake_handle: None }
     }
 
-    pub fn start(&mut self, bins: usize) -> Result<(), String> {
+    pub fn start(&mut self, bins: usize, keep_awake: bool) -> Result<(), String> {
+        if keep_awake {
+            if let Ok(handle) = Builder::default()
+                .display(true)
+                .idle(true)
+                .sleep(true)
+                .create() 
+            {
+                self.keep_awake_handle = Some(handle);
+            }
+        }
+
         let host = cpal::default_host();
         let device = match Self::find_loopback_device(&host) {
             Some(d) => d,
@@ -47,8 +60,26 @@ impl AudioCapture {
 
     pub fn stop(&mut self) {
         self.stream = None;
+        self.keep_awake_handle = None;
         if let Some(mut s) = self.spectrum.try_lock() {
             s.iter_mut().for_each(|v| *v = 0.0);
+        }
+    }
+
+    pub fn update_keep_awake(&mut self, keep_awake: bool) {
+        if keep_awake {
+            if self.keep_awake_handle.is_none() {
+                if let Ok(handle) = Builder::default()
+                    .display(true)
+                    .idle(true)
+                    .sleep(true)
+                    .create() 
+                {
+                    self.keep_awake_handle = Some(handle);
+                }
+            }
+        } else {
+            self.keep_awake_handle = None;
         }
     }
 

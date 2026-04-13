@@ -29,7 +29,7 @@ fn draw_settings(ui: &mut Ui, settings: &mut Settings, images_dirty: &mut bool, 
 
     ui.horizontal(|ui| {
         ui.label("频谱数量:");
-        if ui.add(egui::Slider::new(&mut settings.spectrum_bins, 20..=300)).changed() {
+        if ui.add(egui::Slider::new(&mut settings.spectrum_bins, 1..=300)).changed() {
             *bins_dirty = true;
             changed = true;
         }
@@ -145,6 +145,17 @@ fn draw_settings(ui: &mut Ui, settings: &mut Settings, images_dirty: &mut bool, 
             }
         }
     }
+
+    ui.add_space(10.0);
+    ui.heading("🖥 系统设置");
+    ui.separator();
+
+    ui.horizontal(|ui| {
+        if ui.checkbox(&mut settings.keep_awake, "开启监听时禁止系统休眠").changed() {
+            changed = true;
+        }
+    });
+
     changed
 }
 
