@@ -1,0 +1,38 @@
+{
+  "listening": true,
+  "fullscreen": false,
+  "spectrum_colors": {
+    "bar_bottom": [
+      0,
+      200,
+      255,
+      220
+    ],
+    "bar_top": [
+      160,
+      80,
+      255,
+      220
+    ],
+    "peak": [
+      255,
+      220,
+      50,
+      255
+    ]
+  },
+  "bg_mode": "SolidColor",
+  "bg_color": [
+    1,
+    1,
+    13
+  ],
+  "image_paths": [],
+  "image_switch_interval_secs": 1.0,
+  "show_settings": false,
+  "spectrum_bins": 70,
+  "gap_ratio": 0.15,
+  "peak_hold_frames": 13,
+  "peak_decay": 0.0011,
+  "min_bar_height": 1.0
+}
