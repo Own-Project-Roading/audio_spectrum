@@ -4,7 +4,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use parking_lot::Mutex;
 use rustfft::{FftPlanner, num_complex::Complex};
 use std::sync::Arc;
-use keepawake::{Builder, KeepAwake};
+use keepawake::Builder;
 
 const FFT_SIZE: usize = 2048;
 
@@ -14,7 +14,7 @@ const SILENCE_THRESHOLD: f32 = 0.00001;
 pub struct AudioCapture {
     stream: Option<cpal::Stream>,
     pub spectrum: Arc<Mutex<Vec<f32>>>,
-    keep_awake_handle: Option<Box<dyn KeepAwake>>,
+    keep_awake_handle: Option<Box<dyn std::any::Any + Send>>,
 }
 
 impl AudioCapture {
@@ -30,7 +30,7 @@ impl AudioCapture {
                 .sleep(true)
                 .create() 
             {
-                self.keep_awake_handle = Some(handle);
+                self.keep_awake_handle = Some(Box::new(handle));
             }
         }
 
@@ -75,7 +75,7 @@ impl AudioCapture {
                     .sleep(true)
                     .create() 
                 {
-                    self.keep_awake_handle = Some(handle);
+                    self.keep_awake_handle = Some(Box::new(handle));
                 }
             }
         } else {
